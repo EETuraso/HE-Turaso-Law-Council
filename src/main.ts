@@ -7,6 +7,7 @@ import { createAdminWorkspace, createStaffWorkspace, type AdminDashboardData } f
 type PublicPage = 'home' | 'about' | 'chamber' | 'services' | 'insights' | 'contact'
 type Page = PublicPage | 'portal' | 'admin'
 const page = (document.body.dataset.page || 'home') as Page
+const isLocalFile = location.protocol === 'file:'
 const apiBase = import.meta.env.VITE_API_BASE || (location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? 'http://127.0.0.1:4000/api/v1' : '/api/v1')
 const links = { about: 'about.html', services: 'practice-areas.html', chamber: 'chamber.html', insights: 'insights.html', contact: 'contact.html', portal: 'client-portal.html' }
 const services = [
@@ -199,7 +200,7 @@ const applySiteContent = (siteContent: { overrides?: Array<Record<string, unknow
   }
 }
 const loadPublicSettings = async () => {
-  if (page === 'admin') return
+  if (page === 'admin' || isLocalFile) return
   try {
     const response = await fetch(apiBase + '/settings/public')
     if (!response.ok) return
@@ -309,6 +310,7 @@ const newsGrid = document.querySelector<HTMLDivElement>('#news-grid')
 const newsFallback = `<article class="news-card"><span class="eyebrow">Nigeria news</span><h3><a href="https://www.google.com/search?q=Nigeria+latest+news" target="_blank" rel="noopener noreferrer">Read the latest Nigeria headlines ↗</a></h3><p>Open a live search for current national stories.</p></article><article class="news-card"><span class="eyebrow">Business and economy</span><h3><a href="https://www.google.com/search?q=Nigeria+business+news" target="_blank" rel="noopener noreferrer">Nigeria business news ↗</a></h3><p>Follow current reporting on Nigeria's economy.</p></article><article class="news-card"><span class="eyebrow">Law and public affairs</span><h3><a href="https://www.google.com/search?q=Nigeria+law+public+affairs+news" target="_blank" rel="noopener noreferrer">Law and public affairs ↗</a></h3><p>Browse reporting on courts and public institutions.</p></article><article class="news-card"><span class="eyebrow">Judiciary</span><h3><a href="https://www.google.com/search?q=Nigeria+judiciary+court+news" target="_blank" rel="noopener noreferrer">Nigerian judiciary updates ↗</a></h3><p>Follow developments from courts and the justice system.</p></article><article class="news-card"><span class="eyebrow">Public policy</span><h3><a href="https://www.google.com/search?q=Nigeria+public+policy+news" target="_blank" rel="noopener noreferrer">Policy and governance ↗</a></h3><p>Read current coverage of government and public policy.</p></article><article class="news-card"><span class="eyebrow">Society</span><h3><a href="https://www.google.com/search?q=Nigeria+education+health+community+news" target="_blank" rel="noopener noreferrer">Education, health and communities ↗</a></h3><p>Explore reporting on issues affecting communities across Nigeria.</p></article>`
 const loadNigeriaNews = async () => {
   if (!newsGrid) return
+  if (isLocalFile) { newsGrid.innerHTML = newsFallback; return }
   try {
     const response = await fetch(`${apiBase}/news/nigeria`)
     if (!response.ok) throw new Error('News feed unavailable')

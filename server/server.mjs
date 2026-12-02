@@ -528,7 +528,9 @@ export const handler = async (request, response) => {
         return json(response, 200, { items })
       } catch (error) {
         console.error('Unable to load the Nigeria news feed:', error)
-        return json(response, 502, { message: 'Latest news is temporarily unavailable.' })
+        // Keep the public page healthy when the optional upstream feed is unavailable.
+        // The client already renders curated fallback links when the list is empty.
+        return json(response, 200, { items: [], degraded: true })
       }
     }
 
